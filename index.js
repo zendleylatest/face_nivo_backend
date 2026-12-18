@@ -83,7 +83,7 @@ app.use((req, res, next) => {
 
 app.get("/", (req, res) => {
   res.json({
-    service: "MathSprint",
+    service: "Face Nivo",
     endpoints: {
       auth: {
         signup: "POST /auth/signup",

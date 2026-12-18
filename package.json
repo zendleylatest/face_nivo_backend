@@ -1,7 +1,7 @@
 {
-  "name": "mathsprint-backend",
+  "name": "face-nivo-backend",
   "version": "1.0.0",
-  "description": "MathSprint API (Express, MongoDB): user auth, one-time purchases, notifications",
+  "description": "Face Nivo API (Express, MongoDB): user auth, subscriptions, AI coach and skin analysis, notifications",
   "main": "index.js",
   "scripts": {
     "start": "nodemon index.js",

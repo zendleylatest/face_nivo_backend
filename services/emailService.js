@@ -29,17 +29,17 @@ function buildOtpEmailHtml({ title, preheader, otp, message }) {
         <td align="center">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e4e1ec;box-shadow:0 18px 45px rgba(21,16,31,0.14);">
             <tr>
-              <td style="background:#1A1440;padding:26px 28px;text-align:center;">
-                <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#FFC83D;font-weight:700;">MathSprint</div>
+              <td style="background:#0A0C11;padding:26px 28px;text-align:center;">
+                <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#6EE7C8;font-weight:700;">Face Nivo</div>
                 <h1 style="margin:8px 0 0;font-size:24px;line-height:1.25;color:#ffffff;">${safeTitle}</h1>
               </td>
             </tr>
             <tr>
               <td style="padding:30px 28px 10px;text-align:center;">
                 <p style="margin:0 auto 22px;max-width:390px;font-size:15px;line-height:1.6;color:#4a4757;">${safeMessage}</p>
-                <div style="display:inline-block;background:#F5F3FF;border:1px solid #D9D3F0;border-radius:14px;padding:18px 28px;margin-bottom:20px;">
+                <div style="display:inline-block;background:#EFFBF7;border:1px solid #BDEBDD;border-radius:14px;padding:18px 28px;margin-bottom:20px;">
                   <div style="font-size:12px;text-transform:uppercase;letter-spacing:1.8px;color:#7a6b5a;font-weight:700;margin-bottom:8px;">Your code</div>
-                  <div style="font-size:34px;letter-spacing:8px;color:#6C3BF5;font-weight:800;line-height:1;">${safeOtp}</div>
+                  <div style="font-size:34px;letter-spacing:8px;color:#0FA98B;font-weight:800;line-height:1;">${safeOtp}</div>
                 </div>
                 <p style="margin:0 auto 22px;max-width:390px;font-size:13px;line-height:1.55;color:#718096;">Enter this code in the app to continue. If you did not request this, you can safely ignore this email.</p>
               </td>
@@ -47,7 +47,7 @@ function buildOtpEmailHtml({ title, preheader, otp, message }) {
             <tr>
               <td style="padding:18px 28px 28px;text-align:center;">
                 <div style="height:1px;background:#e6eef7;margin-bottom:18px;"></div>
-                <p style="margin:0;font-size:12px;line-height:1.5;color:#7a7687;">This is an automated message from MathSprint.</p>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#7a7687;">This is an automated message from Face Nivo.</p>
               </td>
             </tr>
           </table>
@@ -59,7 +59,7 @@ function buildOtpEmailHtml({ title, preheader, otp, message }) {
 }
 
 function logOtp(email, otp, label = "OTP") {
-  console.log(`[mathsprint][otp] ${label} for ${email}: ${otp}`);
+  console.log(`[face-nivo][otp] ${label} for ${email}: ${otp}`);
 }
 
 async function sendOTPEmail(email, otp) {
@@ -69,7 +69,7 @@ async function sendOTPEmail(email, otp) {
   const pass = process.env.EMAIL_PASS;
   if (!user || !pass) {
     console.warn(
-      `[mathsprint] OTP not emailed (set EMAIL_USER + EMAIL_PASS in .env). OTP for ${email}: ${otp}`
+      `[face-nivo] OTP not emailed (set EMAIL_USER + EMAIL_PASS in .env). OTP for ${email}: ${otp}`
     );
     return;
   }
@@ -83,16 +83,16 @@ async function sendOTPEmail(email, otp) {
   });
 
   await transporter.sendMail({
-    from: `"MathSprint" <${user}>`,
+    from: `"Face Nivo" <${user}>`,
     to: email,
-    subject: "Verify your MathSprint email",
-    text: `Your MathSprint verification code is: ${otp}`,
+    subject: "Verify your Face Nivo email",
+    text: `Your Face Nivo verification code is: ${otp}`,
     html: buildOtpEmailHtml({
       title: "Verify your email",
-      preheader: `Your MathSprint verification code is ${otp}.`,
+      preheader: `Your Face Nivo verification code is ${otp}.`,
       otp,
       message:
-        "Use this one-time code to verify your email address and finish setting up your MathSprint account.",
+        "Use this one-time code to verify your email address and finish setting up your Face Nivo account.",
     }),
   });
 }
@@ -107,7 +107,7 @@ async function sendEmail(email, subject, text, options = {}) {
   const pass = process.env.EMAIL_PASS;
   if (!user || !pass) {
     console.warn(
-      `[mathsprint] Email skipped (set EMAIL_USER + EMAIL_PASS). To: ${email} | ${subject} | ${text}`
+      `[face-nivo] Email skipped (set EMAIL_USER + EMAIL_PASS). To: ${email} | ${subject} | ${text}`
     );
     return;
   }
@@ -120,7 +120,7 @@ async function sendEmail(email, subject, text, options = {}) {
   });
 
   await transporter.sendMail({
-    from: `"MathSprint" <${user}>`,
+    from: `"Face Nivo" <${user}>`,
     to: email,
     subject,
     text,

@@ -25,14 +25,14 @@ const INVALID_TOKEN_CODES = new Set([
 // hour in every country, so the wording must never name a time of day.
 const COPY = [
   [
-    { title: "Your daily challenge is ready 🧮", body: "A fresh Daily Challenge is waiting. Come and play!" },
-    { title: "Hello from MathSprint 🌼", body: "A few quick questions keep your skills sharp." },
-    { title: "A new math puzzle is here 🧩", body: "Today's Daily Challenge is waiting for you." },
+    { title: "Your daily face routine is ready ✨", body: "A few minutes of face yoga keeps you on track." },
+    { title: "Hello from Face Nivo 🌿", body: "Your routine for today is waiting." },
+    { title: "Time to check in", body: "Open Face Nivo and keep your streak going." },
   ],
   [
-    { title: "Still time for today's challenge ⭐", body: "Play today's Daily Challenge when you are ready." },
-    { title: "Time for a quick break?", body: "A quick MathSprint round is waiting for you." },
-    { title: "Ready to sprint? 🚀", body: "Try today's Daily Challenge and beat your best." },
+    { title: "Still time for today's routine ⭐", body: "Do today's exercises when you are ready." },
+    { title: "Time for a quick break?", body: "A short Face Nivo session is waiting for you." },
+    { title: "Track your progress 📈", body: "A new scan shows how far you have come." },
   ],
 ];
 

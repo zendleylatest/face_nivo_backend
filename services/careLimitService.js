@@ -21,7 +21,7 @@ function computeUserIsPro(user) {
 
 function isGuestUser(user) {
   if (user?.isGuest === true) return true;
-  return /^guest_[^@]+@(wellorahealth\.app|luna\.invalid)$/i.test(
+  return /^guest_[^@]+@(wellorahealth\.app|luna\.invalid|mathsprint\.invalid|facenivo\.invalid)$/i.test(
     String(user?.email || "")
   );
 }

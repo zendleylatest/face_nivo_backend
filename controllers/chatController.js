@@ -786,7 +786,7 @@ async function handleGetEntitlement(req, res) {
 
 const LINKED_ELSEWHERE_CODE = "SUBSCRIPTION_LINKED_TO_ANOTHER_ACCOUNT";
 const LINKED_ELSEWHERE_MESSAGE =
-  "This subscription is already active on another Lunear account. Sign in to that account to use it, or wait until it ends.";
+  "This subscription is already active on another Face Nivo account. Sign in to that account to use it, or wait until it ends.";
 
 /**
  * A store subscription belongs to the store account, not the app account, so
@@ -819,7 +819,7 @@ async function findOtherActiveOwner({ userId, platform, purchaseToken, storeUser
 
 // POST /iap/ownership  { platform, storeUserId, purchaseToken? }
 // Lets the app ask, before starting a purchase, whether the store account's
-// subscription is already used by a different Lunear account.
+// subscription is already used by a different Face Nivo account.
 async function handleIapOwnership(req, res) {
   try {
     const { platform = "android", storeUserId, purchaseToken } = req.body || {};

@@ -328,7 +328,7 @@ async function handleCreateGuest(req, res) {
     if (!user) {
       user = await User.create({
         name: "Guest",
-        email: `guest_${crypto.randomUUID()}@mathsprint.invalid`,
+        email: `guest_${crypto.randomUUID()}@facenivo.invalid`,
         emailVerified: false,
         isGuest: true,
         ...(guestKey ? { guestKey } : {}),
@@ -1019,15 +1019,15 @@ async function handleForgotPassword(req, res) {
     logOtp(email, otp, "password reset");
     await sendEmail(
       email,
-      "Reset your MathSprint password",
-      `Your MathSprint password reset code is: ${otp}`,
+      "Reset your Face Nivo password",
+      `Your Face Nivo password reset code is: ${otp}`,
       {
         html: buildOtpEmailHtml({
           title: "Reset your password",
-          preheader: `Your MathSprint password reset code is ${otp}.`,
+          preheader: `Your Face Nivo password reset code is ${otp}.`,
           otp,
           message:
-            "Use this one-time code to reset your MathSprint password and get back into your account.",
+            "Use this one-time code to reset your Face Nivo password and get back into your account.",
         }),
       }
     );
@@ -1115,12 +1115,12 @@ async function handleParentPinRequest(req, res) {
     logOtp(user.email, otp, "parental PIN reset");
     await sendEmail(
       user.email,
-      "Reset your MathSprint parental PIN",
-      `Your MathSprint parental PIN reset code is: ${otp}`,
+      "Reset your Face Nivo PIN",
+      `Your Face Nivo PIN reset code is: ${otp}`,
       {
         html: buildOtpEmailHtml({
           title: "Reset your parental PIN",
-          preheader: `Your MathSprint parental PIN reset code is ${otp}.`,
+          preheader: `Your Face Nivo PIN reset code is ${otp}.`,
           otp,
           message:
             "Use this one-time code to set a new parental PIN. If you did not ask for it, you can ignore this email.",

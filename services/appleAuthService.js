@@ -99,7 +99,7 @@ async function appleAuthService({ identity_token, email, full_name }, User, setU
       .createHash("sha256")
       .update(appleUserId)
       .digest("hex")
-      .slice(0, 24)}@users.mathsprint.invalid`;
+      .slice(0, 24)}@users.facenivo.invalid`;
 
   const userEmail = claims.email || email || fallbackEmail;
   const fullName = (full_name || "").trim();

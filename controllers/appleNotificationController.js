@@ -2,6 +2,7 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/usersModel");
 const Purchase = require("../models/purchaseModel");
 const { verifyOneTimePurchase } = require("../services/storePurchaseVerification");
+const { verifyIapPurchase } = require("../services/iapVerificationService");
 
 const BUNDLE = () => process.env.APPLE_BUNDLE_ID || "com.speckpro.facenivo.aiscan.skinanalysis.detector.app";
 
@@ -76,38 +77,34 @@ async function handleAppleNotification(req, res) {
     const originalTransactionId = transaction.originalTransactionId;
     if (!originalTransactionId) return res.status(200).send("OK");
 
-    const user = await User.findOne({ "subscription.originalTransactionId": originalTransactionId });
+    const user = await User.findOne({
+      "subscription.platform": "ios",
+      $or: [
+        { "subscription.originalTransactionId": String(originalTransactionId) },
+        { "subscription.purchaseToken": String(originalTransactionId) },
+      ],
+    });
     if (!user) {
-      // User not found for this transaction. Return 200 to prevent Apple from retrying.
+      // Not one of our subscribers: 200 so Apple does not retry.
       return res.status(200).send("OK");
     }
 
-    let isActive = false;
-    let expiresAt = new Date(transaction.expiresDate);
-
-    if (
-      notificationType === "DID_RENEW" ||
-      notificationType === "SUBSCRIBED" ||
-      notificationType === "OFFER_REDEEMED"
-    ) {
-      isActive = true;
-    } else if (
-      notificationType === "EXPIRED" ||
-      notificationType === "DID_FAIL_TO_RENEW" ||
-      notificationType === "CANCEL" ||
-      notificationType === "REFUND" ||
-      notificationType === "REVOKE"
-    ) {
-      isActive = false;
-    } else {
-      // For other notifications, determine state by expiration date
-      isActive = transaction.expiresDate > Date.now();
+    // The payload is decoded, not signature-checked, so it is only a hint that
+    // something changed. The subscription's real state comes from Apple's
+    // App Store Server API, applied exactly like a purchase verification.
+    const verification = await verifyIapPurchase({
+      platform: "ios",
+      productId: user.subscription.productId || transaction.productId,
+      purchaseToken: String(originalTransactionId),
+    });
+    if (!verification.ok && verification.retryable) {
+      // Apple API unreachable: ask Apple to resend later.
+      return res.status(500).send("Try again");
     }
-
-    user.subscription.status = isActive ? "active" : "expired";
-    user.subscription.expiresAt = expiresAt;
-
-    await user.save();
+    // Lazy require: chatController pulls in the chat stack.
+    const { applyStoreVerification } = require("./chatController");
+    await applyStoreVerification(user, verification);
+    console.log(`[apple] ${notificationType}: user ${user._id} -> ${verification.ok ? "active" : verification.status}`);
 
     res.status(200).send("OK");
   } catch (error) {

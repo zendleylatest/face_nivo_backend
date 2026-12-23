@@ -1,10 +1,11 @@
 const express = require("express");
 const { coach } = require("../controllers/coachController");
 
-const { optionalAuth } = require("../middlewares/authMiddleware");
+const { authenticate } = require("../middlewares/authMiddleware");
 
 const router = express.Router();
-// Signed-in users are linked to their usage (and bans apply); guests still work.
-router.post("/", optionalAuth, coach);
+// Every app user has an account (guest accounts included): the token links
+// usage to the user so monthly / daily limits and bans apply.
+router.post("/", authenticate, coach);
 
 module.exports = router;

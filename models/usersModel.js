@@ -118,6 +118,25 @@ const userSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    // Pro entitlement. Set by store verification (chatController), or by hand
+    // in MongoDB for testing: isPro: true (or subscriptionPlan: "Premium").
+    isPro: { type: Boolean, default: false, index: true },
+    subscriptionPlan: { type: String, enum: ["Free", "Premium"], default: "Free" },
+    subscription: {
+      status: { type: String, default: "inactive" },
+      platform: { type: String, default: null }, // android | ios | amazon
+      productId: { type: String, default: null },
+      purchaseToken: { type: String, default: null },
+      originalTransactionId: { type: String, default: null, index: true, sparse: true },
+      storeUserId: { type: String, default: null },
+      expiresAt: { type: Date, default: null },
+      autoRenewing: { type: Boolean, default: null },
+      isTrial: { type: Boolean, default: false },
+      source: { type: String, default: null },
+      lastVerifiedAt: { type: Date, default: null },
+      lastVerifyAttemptAt: { type: Date, default: null },
+      lastVerifyError: { type: String, default: null },
+    },
     // Turned off in Settings to stop the twice-a-day reminder push.
     dailyReminders: { type: Boolean, default: true },
     deviceTokens: [

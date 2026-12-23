@@ -133,7 +133,7 @@ async function clearPremiumEntitlement(user, status = "inactive", source = "rest
 function shouldRefreshStoreSubscription(user, force = false) {
   if (force) return true;
   const subscription = user?.subscription || {};
-  if (!["android", "amazon"].includes(subscription.platform)) return false;
+  if (!["android", "amazon", "ios"].includes(subscription.platform)) return false;
   if (!subscription.productId || !subscription.purchaseToken) return false;
   if (subscription.platform === "amazon" && !subscription.storeUserId) return false;
 
@@ -879,10 +879,18 @@ async function handleVerifyIapPurchase(req, res) {
       });
     }
 
+    // iOS: every renewal / restore has a new transaction id; the original
+    // transaction id is the stable identity of the subscription, so store and
+    // match on that (Apple's lookup API accepts it too).
+    const storedToken =
+      platform === "ios" && verification.payload?.originalTransactionId
+        ? String(verification.payload.originalTransactionId)
+        : purchaseToken;
+
     const otherOwner = await findOtherActiveOwner({
       userId: user._id,
       platform,
-      purchaseToken,
+      purchaseToken: storedToken,
       storeUserId,
     });
     if (otherOwner) {
@@ -897,9 +905,10 @@ async function handleVerifyIapPurchase(req, res) {
     user.subscription = {
       platform,
       productId,
-      purchaseToken,
+      purchaseToken: storedToken,
       storeUserId: storeUserId || null,
-      originalTransactionId: transactionId || null,
+      originalTransactionId:
+        verification.payload?.originalTransactionId || transactionId || null,
       status: "inactive",
       expiresAt: null,
       source: "pending",
@@ -985,4 +994,6 @@ module.exports = {
   handleVerifyIapPurchase,
   handleIapOwnership,
   handleClearPremiumAfterRestore,
+  // Used by the Apple server-notification webhook.
+  applyStoreVerification,
 };

@@ -20,24 +20,34 @@ const generateAppleJWT = () => {
 
 // 2. Look up transaction from Apple (by originalTransactionId)
 // GET https://api.storekit.itunes.apple.com/inApps/v1/subscriptions/{transactionId}
-const verifyAppleTransaction = async ({ transactionId }) => {
+const APPLE_PRODUCTION = 'https://api.storekit.itunes.apple.com';
+const APPLE_SANDBOX = 'https://api.storekit-sandbox.itunes.apple.com';
+
+// Apple's guidance: call production first and, when the transaction is not
+// found there, retry the sandbox. App Review buys with sandbox accounts on
+// the production build, so production-only lookups would fail review.
+// APPLE_IAP_SANDBOX=true only changes the order (sandbox first) for testing.
+const fetchSubscriptionStatus = async (transactionId) => {
   const token = generateAppleJWT();
-  const isSandbox = process.env.APPLE_IAP_SANDBOX === 'true';
-  const baseUrl = isSandbox
-    ? 'https://api.storekit-sandbox.itunes.apple.com'
-    : 'https://api.storekit.itunes.apple.com';
-  const url = `${baseUrl}/inApps/v1/subscriptions/${transactionId}`;
-
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-
-  if (!response.ok) {
+  const order = process.env.APPLE_IAP_SANDBOX === 'true'
+    ? [APPLE_SANDBOX, APPLE_PRODUCTION]
+    : [APPLE_PRODUCTION, APPLE_SANDBOX];
+  let lastError;
+  for (const baseUrl of order) {
+    const response = await fetch(`${baseUrl}/inApps/v1/subscriptions/${encodeURIComponent(transactionId)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (response.ok) return response.json();
     const errorBody = await response.text();
-    throw new Error(`Apple API error: ${response.status} ${errorBody}`);
+    lastError = new Error(`Apple API error: ${response.status} ${errorBody}`);
+    // 404 = transaction not in this environment: try the other one.
+    if (response.status !== 404) throw lastError;
   }
+  throw lastError;
+};
 
-  const responseData = await response.json();
+const verifyAppleTransaction = async ({ transactionId }) => {
+  const responseData = await fetchSubscriptionStatus(transactionId);
   const latestReceipt = responseData?.data?.[0]?.lastTransactions?.[0];
   if (!latestReceipt) throw new Error('No transaction found');
 

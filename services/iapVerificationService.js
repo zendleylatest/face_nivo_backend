@@ -13,11 +13,16 @@ const ACTIVE_V2_STATES = new Set([
   "SUBSCRIPTION_STATE_IN_GRACE_PERIOD",
 ]);
 
+/**
+ * Strict by default: a purchase Google could not confirm never unlocks Pro.
+ * The unverified fallback exists only for local development and needs both
+ * IAP_ANDROID_DEV_FALLBACK=true and a non-production NODE_ENV.
+ */
 function strictVerifyEnabled() {
-  return (
-    process.env.IAP_ANDROID_STRICT_VERIFY === "1" ||
-    process.env.IAP_ANDROID_STRICT_VERIFY === "true"
-  );
+  const devFallback =
+    process.env.IAP_ANDROID_DEV_FALLBACK === "true" &&
+    process.env.NODE_ENV !== "production";
+  return !devFallback;
 }
 
 function loadGoogleServiceAccount() {

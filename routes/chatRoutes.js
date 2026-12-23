@@ -27,6 +27,9 @@ router.use(authenticate);
 
 router.post("/respond", handleRespond);                   // send + get AI reply (auto-creates session)
 router.get("/entitlement", handleGetEntitlement);          // premium / free-tier status
+router.post("/iap/ownership", handleIapOwnership);         // is this store subscription used by another account?
+router.post("/iap/verify", handleVerifyIapPurchase);       // verify a store receipt, unlock Pro
+router.post("/iap/restore-clear", handleClearPremiumAfterRestore); // restore found nothing: re-check stored receipt
 router.post("/sessions", handleCreateSession);             // create session
 router.get("/sessions", handleListSessions);               // list sessions
 router.get("/sessions/:id", handleGetSession);             // get session + messages

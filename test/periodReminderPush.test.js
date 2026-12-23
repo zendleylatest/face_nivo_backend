@@ -57,8 +57,8 @@ test("already-sent, opted-out and no-data cases are not due", () => {
 });
 
 test("message hides period wording unless the user turned privacy off", () => {
-  assert.equal(buildReminderMessage({}).title, "Lunear reminder");
-  assert.equal(buildReminderMessage({ hideNotificationContent: true }).title, "Lunear reminder");
+  assert.equal(buildReminderMessage({}).title, "Face Nivo reminder");
+  assert.equal(buildReminderMessage({ hideNotificationContent: true }).title, "Face Nivo reminder");
   const open = buildReminderMessage({ hideNotificationContent: false });
   assert.equal(open.title, "Period reminder");
   assert.match(open.body, /2 days/);
@@ -165,6 +165,6 @@ test("language codes are normalised and unknown ones fall back to English", () =
 
 test("the push is written in the user's language and honours the privacy setting", () => {
   assert.equal(buildReminderMessage({ hideNotificationContent: false }, { languageCode: "de" }).title, "Perioden-Erinnerung");
-  assert.equal(buildReminderMessage({}, { languageCode: "es" }).title, "Recordatorio de Lunear");
-  assert.equal(buildReminderMessage({}, { languageCode: "nope" }).title, "Lunear reminder");
+  assert.equal(buildReminderMessage({}, { languageCode: "es" }).title, "Recordatorio de Face Nivo");
+  assert.equal(buildReminderMessage({}, { languageCode: "nope" }).title, "Face Nivo reminder");
 });
